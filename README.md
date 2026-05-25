@@ -47,6 +47,50 @@ The API runs on `http://localhost:4000` by default.
 
 Swagger UI is available at `http://localhost:4000/docs`.
 
+## Railway Deploy
+
+Create a Railway project with two services:
+
+- PostgreSQL database
+- Backend service connected to this GitHub repo
+
+Set these variables on the backend service:
+
+```env
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+JWT_SECRET=replace-with-a-long-random-production-secret
+HOST=0.0.0.0
+CORS_ORIGIN=*
+ENABLE_SWAGGER=true
+```
+
+Railway provides `PORT` automatically, so you do not need to set it manually.
+
+This repo includes `railway.toml`. Railway will build with:
+
+```bash
+npm run build
+```
+
+Before each deployment goes live, Railway will run:
+
+```bash
+npm run db:deploy
+```
+
+Then it starts the API with:
+
+```bash
+npm run start
+```
+
+After deployment, open the generated Railway domain and check:
+
+```text
+/health
+/docs
+```
+
 ## Endpoints
 
 Public:

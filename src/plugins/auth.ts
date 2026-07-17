@@ -71,7 +71,11 @@ export const authPlugin = fp(async (app) => {
 
         const user = await getUser(payload.sub, payload.email.toLowerCase());
         request.auth = { userId: user.id, subject: payload.sub, email: user.email };
-      } catch {
+      } catch (error) {
+        app.log.warn(
+          { err: error },
+          "Authentik token verification failed"
+        );
         return reply.unauthorized("Authentication required");
       }
     }

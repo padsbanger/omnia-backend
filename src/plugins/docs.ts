@@ -9,7 +9,7 @@ export const docsPlugin = fp(async (app: FastifyInstance) => {
     openapi: {
       info: {
         title: "Omnia Backend API",
-        description: "REST API for Omnia authentication and route syncing.",
+        description: "REST API for Omnia route syncing, authenticated by Authentik OIDC.",
         version: "0.1.0"
       },
       components: {

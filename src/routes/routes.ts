@@ -55,7 +55,7 @@ export async function routeRoutes(app: FastifyInstance) {
     },
     async (request) => {
     const routes = await prisma.route.findMany({
-      where: { userId: request.user.sub },
+      where: { userId: request.auth!.userId },
       orderBy: [{ order: "asc" }, { createdAt: "asc" }]
     });
 
@@ -90,7 +90,7 @@ export async function routeRoutes(app: FastifyInstance) {
 
     const route = await prisma.route.create({
       data: {
-        userId: request.user.sub,
+        userId: request.auth!.userId,
         name: body.name,
         url: body.url,
         icon: body.icon,
@@ -140,7 +140,7 @@ export async function routeRoutes(app: FastifyInstance) {
     const route = await prisma.route.findFirst({
       where: {
         id: params.data.id,
-        userId: request.user.sub
+        userId: request.auth!.userId
       }
     });
 
@@ -193,7 +193,7 @@ export async function routeRoutes(app: FastifyInstance) {
     const existingRoute = await prisma.route.findFirst({
       where: {
         id: params.data.id,
-        userId: request.user.sub
+        userId: request.auth!.userId
       }
     });
 
@@ -249,7 +249,7 @@ export async function routeRoutes(app: FastifyInstance) {
     const existingRoute = await prisma.route.findFirst({
       where: {
         id: params.data.id,
-        userId: request.user.sub
+        userId: request.auth!.userId
       }
     });
 

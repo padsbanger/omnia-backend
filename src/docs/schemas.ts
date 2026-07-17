@@ -39,24 +39,6 @@ export const routeSchema = {
   required: ["id", "userId", "name", "url", "order", "createdAt", "updatedAt"]
 } as const;
 
-export const credentialsBodySchema = {
-  type: "object",
-  properties: {
-    email: { type: "string", format: "email" },
-    password: { type: "string", minLength: 8 }
-  },
-  required: ["email", "password"]
-} as const;
-
-export const authResponseSchema = {
-  type: "object",
-  properties: {
-    user: userSchema,
-    token: { type: "string" }
-  },
-  required: ["user", "token"]
-} as const;
-
 export const createRouteBodySchema = {
   type: "object",
   properties: {

@@ -8,8 +8,7 @@ Backend API for syncing Omnia users and routes.
 - Fastify REST API
 - PostgreSQL
 - Prisma ORM
-- JWT authentication
-- Argon2 password hashing
+- Authentik OpenID Connect authentication
 
 ## Setup
 
@@ -47,58 +46,38 @@ The API runs on `http://localhost:4000` by default.
 
 Swagger UI is available at `http://localhost:4000/docs`.
 
-## Railway Deploy
+## Self-hosted deployment
 
-Create a Railway project with two services:
+The production Compose stack runs PostgreSQL, applies Prisma migrations once,
+then starts the API. PostgreSQL is not exposed outside Docker; the API binds to
+`127.0.0.1` only, so put a TLS reverse proxy such as Caddy or Nginx in front of
+it.
 
-- PostgreSQL database
-- Backend service connected to this GitHub repo
-
-Set these variables on the backend service:
-
-```env
-DATABASE_URL=${{Postgres.DATABASE_URL}}
-JWT_SECRET=replace-with-a-long-random-production-secret
-HOST=0.0.0.0
-CORS_ORIGIN=*
-ENABLE_SWAGGER=true
-```
-
-Railway provides `PORT` automatically, so you do not need to set it manually.
-
-This repo includes `railway.toml`. Railway will build with:
+On the server:
 
 ```bash
-npm run build
+cp .env.production.example .env.production
+# Edit .env.production with a strong database password and your frontend URL.
+docker compose --env-file .env.production -f compose.production.yml up --build -d
+docker compose --env-file .env.production -f compose.production.yml ps
 ```
 
-Before each deployment goes live, Railway will run:
+The migration service must finish successfully before the API starts. To follow
+logs or stop the stack:
 
 ```bash
-npm run db:deploy
+docker compose --env-file .env.production -f compose.production.yml logs -f
+docker compose --env-file .env.production -f compose.production.yml down
 ```
 
-Then it starts the API with:
-
-```bash
-npm run start
-```
-
-After deployment, open the generated Railway domain and check:
-
-```text
-/health
-/docs
-```
+Do not run `down -v` in production: it removes the PostgreSQL data volume.
 
 ## Endpoints
 
 Public:
 
 - `GET /health`
-- `GET /docs`
-- `POST /auth/register`
-- `POST /auth/login`
+- `GET /docs` (when Swagger is enabled)
 
 Authenticated:
 
@@ -109,8 +88,21 @@ Authenticated:
 - `PATCH /routes/:id`
 - `DELETE /routes/:id`
 
-Send authenticated requests with:
+Authenticate the client with Authentik using the Authorization Code flow with PKCE,
+then send its signed OIDC access token with:
 
 ```http
 Authorization: Bearer <token>
 ```
+
+## Authentik setup
+
+Create an OAuth2/OIDC provider and application in Authentik. Use the provider's
+per-application issuer URL as `AUTHENTIK_ISSUER` and its Client ID as
+`AUTHENTIK_AUDIENCE`. Request the `openid`, `profile`, and `email` scopes, and
+configure a signing certificate on the provider so the API can validate tokens
+through its JWKS endpoint. The token must contain `sub` and `email` claims.
+
+On a user's first successfully verified Authentik request, the API creates a local user record.
+If an existing local user has the same email address, it is linked to that
+Authentik subject so its routes are retained.

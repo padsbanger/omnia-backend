@@ -9,8 +9,9 @@ datasource db {
 
 model User {
   id           String   @id @default(uuid())
+  authentikId  String?  @unique
   email        String   @unique
-  passwordHash String
+  passwordHash String?
   routes       Route[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

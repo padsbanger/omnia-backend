@@ -11,7 +11,12 @@ const booleanFromEnv = z
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
-  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+  AUTHENTIK_ISSUER: z
+    .string()
+    .url()
+    .transform((value) => (value.endsWith("/") ? value : `${value}/`)),
+  AUTHENTIK_AUDIENCE: z.string().min(1),
+  AUTHENTIK_JWKS_URL: z.string().url().optional(),
   PORT: z.coerce.number().int().positive().default(4000),
   HOST: z.string().default("0.0.0.0"),
   CORS_ORIGIN: z.string().default("*"),

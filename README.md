@@ -72,6 +72,34 @@ docker compose --env-file .env.production -f compose.production.yml down
 
 Do not run `down -v` in production: it removes the PostgreSQL data volume.
 
+### Nginx Proxy Manager
+
+If Nginx Proxy Manager runs in Docker, create a shared network and attach its
+container to it once:
+
+```bash
+docker network create omnia-proxy
+docker network connect omnia-proxy <nginx-proxy-manager-container>
+```
+
+Start Omnia with the Nginx Proxy Manager override:
+
+```bash
+docker compose --env-file .env.production \
+  -f compose.production.yml \
+  -f compose.nginx-proxy-manager.yml \
+  up --build -d
+```
+
+In Nginx Proxy Manager, add a Proxy Host with `omnia.pripyat.cloud`, scheme
+`http`, Forward Hostname/IP `api`, and Forward Port `4000`. The proxy and API
+now communicate on their private Docker network; do not forward to the VPS
+public IP or expose port 4000.
+
+For the SSL certificate, either request a Let's Encrypt certificate in Nginx
+Proxy Manager, or upload the Cloudflare Origin Certificate and keep the DNS
+record proxied with Cloudflare SSL/TLS mode set to Full (strict).
+
 ## Endpoints
 
 Public:
